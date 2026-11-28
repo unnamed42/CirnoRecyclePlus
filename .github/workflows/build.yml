@@ -53,3 +53,16 @@ jobs:
           name: CirnoRecyclePlus-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      # 模块 zip 与 APK 是配套的: 刷入时 customize.sh 会用 pm install 装包内的
+      # apk/CirnoRecyclePlus.apk. 只换 APK 不重刷模块, 模块里的副本会是旧的,
+      # 所以每次构建都产出 zip, 保证两条安装路径的产物一致.
+      - name: Package flashable module zip
+        run: bash scripts/package-module.sh
+
+      - name: Upload flashable module zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: CirnoRecyclePlus-module-zip
+          path: dist/*.zip
+          if-no-files-found: error
